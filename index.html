@@ -1,3 +1,185 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09101c"><meta name="description" content="Explore deterministic state updates, virtual tree snapshots, and minimal DOM patch counts in a small interactive renderer demo."><title>APEX VDOM Engine · Render Lab — Shimran Labs</title><style>
-:root{color-scheme:dark;--bg:#09101c;--panel:#121e31;--line:#2b3e59;--cyan:#66e5ff;--violet:#a995ff;--text:#f3f7ff;--muted:#9aacc5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#263e6b 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.shell{max-width:1080px;margin:auto;padding:28px 20px 60px}.brand{font-size:11px;letter-spacing:.2em;color:var(--cyan);font-weight:900}.hero{padding:42px 0 22px}.hero h1{font-size:clamp(34px,6vw,56px);line-height:1;letter-spacing:-.06em;margin:0}.hero p{color:var(--muted);max-width:720px}.layout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:16px}.panel{background:linear-gradient(145deg,#142139,#0f192a);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 55px #0003}.panel h2{font-size:14px;margin:0 0 14px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:11px;color:var(--muted);font-weight:700}.field input,.field textarea,.field select{width:100%;background:#0b1423;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font:inherit;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cyan)}textarea{min-height:110px;resize:vertical}.btn{border:1px solid #5bcde866;background:linear-gradient(135deg,#1b3651,#18233a);color:var(--text);padding:10px 13px;border-radius:10px;font:700 12px inherit;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#66e5ff,#a995ff);color:#08111d;border:0}.btn:hover{border-color:var(--cyan);filter:brightness(1.08)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.item{padding:13px;border:1px solid var(--line);border-radius:13px;background:#0d1727;margin-bottom:9px}.item h3{font-size:13px;margin:0 0 5px}.item p{font-size:12px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:12px}.stat{background:#0b1423;border:1px solid var(--line);padding:10px 13px;border-radius:11px;display:inline-block;margin:0 7px 8px 0}.stat b{font-size:20px;display:block}.stat small{font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.status{color:var(--cyan);font-size:12px;min-height:22px;margin-top:10px}canvas{width:100%;height:260px;background:#0b1423;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:#7287a4;font-size:11px}@media(max-width:760px){.layout{grid-template-columns:1fr}.shell{padding:20px 14px 45px}.hero{padding-top:34px}}
-</style></head><body><main class="shell"><div class="brand">SHIMRAN LABS / PRODUCT STUDIO</div><section class="hero"><h1>APEX VDOM Engine · Render Lab</h1><p>Explore deterministic state updates, virtual tree snapshots, and minimal DOM patch counts in a small interactive renderer demo.</p></section><div class="layout"><section class="panel"><h2>Component state</h2><div class="stat"><b id="count">0</b><small>Counter state</small></div><div class="row"><button class="btn" id="minus">−</button><button class="btn primary" id="plus">Increment state</button><button class="btn" id="reset">Reset</button></div><div class="field" style="margin-top:16px"><label>Component label</label><input id="label" value="Hello, APEX"></div><button class="btn" id="update">Update component</button></section><section class="panel"><h2>Rendered output</h2><div class="item"><h3 id="view">Hello, APEX</h3><p>Counter: <b id="value">0</b></p><p id="status">Initial render complete.</p></div><h2>Render diagnostics</h2><div class="stat"><b id="renders">1</b><small>Renders</small></div><div class="stat"><b id="patches">0</b><small>DOM patches</small></div><div class="stat"><b id="skips">0</b><small>Unchanged renders</small></div><pre id="tree" style="white-space:pre-wrap;background:#0b1423;border:1px solid var(--line);padding:12px;border-radius:12px;color:#9fdfff;font-size:12px"></pre></section></div><footer>© 2026 Shimran Labs · Independent browser experience</footer></main><script>let state={count:0,label:'Hello, APEX'},renders=1,patches=0,skips=0,prev=null;const $=id=>document.getElementById(id);function tree(){return {type:'section',props:{className:'component'},children:[{type:'h3',props:{},children:[state.label]},{type:'p',props:{},children:['Counter: '+state.count]}]}}function render(){const next=tree();renders++;const changed=JSON.stringify(next)!==JSON.stringify(prev);if(changed)patches++;else skips++;$('view').textContent=state.label;$('value').textContent=state.count;$('count').textContent=state.count;$('renders').textContent=renders;$('patches').textContent=patches;$('skips').textContent=skips;$('status').textContent=changed?'Minimal patch applied to changed nodes.':'No DOM changes required.';$('tree').textContent=JSON.stringify(next,null,2);prev=next}$('plus').onclick=()=>{state.count++;render()};$('minus').onclick=()=>{state.count--;render()};$('reset').onclick=()=>{state.count=0;render()};$('update').onclick=()=>{state.label=$('label').value;render()};$('tree').textContent=JSON.stringify(tree(),null,2);</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Hands-on virtual DOM diffing demo: edit state, compare old and new trees, and watch minimal patch operations update the real DOM.">
+<title>APEX VDOM Engine — Diff Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#1c2430;font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:auto;padding:34px 20px 56px}
+.eyebrow{font-size:11px;letter-spacing:.22em;font-weight:700;color:#b34700}
+h1{font-family:Georgia,serif;font-size:clamp(34px,6vw,58px);line-height:1.02;margin:10px 0 12px;letter-spacing:-.02em}
+.lede{max-width:760px;color:#4c5766;font-family:system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:24px}
+.card{background:#fffdf7;border:1.5px solid #1c2430;border-radius:6px;padding:18px;box-shadow:5px 5px 0 #1c2430}
+.card h2{font-size:13px;letter-spacing:.14em;margin:0 0 14px;text-transform:uppercase}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
+input,select{width:100%;padding:10px;border:1.5px solid #1c2430;border-radius:4px;background:#fff;font:inherit}
+button{font:700 13px ui-monospace,monospace;border:1.5px solid #1c2430;border-radius:4px;background:#ffd23f;padding:9px 13px;cursor:pointer;box-shadow:3px 3px 0 #1c2430}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1c2430}
+button.ghost{background:#fff}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+pre{background:#1c2430;color:#c8f7c5;border-radius:4px;padding:13px;overflow:auto;font-size:12px;min-height:150px;white-space:pre-wrap}
+pre.new{color:#ffe9a8}
+#dom{list-style:none;margin:0;padding:0}
+#dom li{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border:1.5px solid #1c2430;border-radius:4px;margin-bottom:8px;background:#fff;transition:background .5s}
+#dom li.done span{text-decoration:line-through;color:#7a8494}
+#dom li.flash{background:#ffe9a8}
+#dom button{padding:2px 8px;box-shadow:none;background:#fff}
+#log{list-style:none;margin:0;padding:0;font-size:12.5px;max-height:260px;overflow:auto}
+#log li{padding:7px 0;border-bottom:1px dashed #c9c2ae}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:7px;background:#1c2430;color:#ffd23f}
+.tag.del{background:#b34700;color:#fff}.tag.mov{background:#2456a6;color:#fff}.tag.upd{background:#1e7a46;color:#fff}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{border:1.5px solid #1c2430;background:#fff;padding:8px 14px;border-radius:4px;font-size:12px}
+.stat b{font-size:20px;display:block}
+footer{margin-top:34px;color:#4c5766;font-size:13px;font-family:system-ui,sans-serif}
+</style></head><body><div class="wrap">
+<div class="eyebrow">APEX VDOM ENGINE</div>
+<h1>Change the state.<br>Patch only what moved.</h1>
+<p class="lede">A working miniature of the engine in this repo: hyperscript-style vnodes, a keyed diff, and a patcher that touches the real DOM only where the tree actually changed. Edit the list and read the operation log — every insert, delete, move, and text update is listed, and untouched rows are never re-created.</p>
+
+<div class="stats">
+<div class="stat"><b id="sPatches">0</b>patch ops (last render)</div>
+<div class="stat"><b id="sNodes">0</b>DOM nodes re-created</div>
+<div class="stat"><b id="sRenders">0</b>renders</div>
+<div class="stat"><b id="sSaved">0</b>nodes spared vs full re-render</div>
+</div>
+
+<div class="grid">
+<section class="card"><h2>1 · Edit state</h2>
+<label for="title">List heading</label><input id="title" value="Release checklist">
+<label for="item">New item</label><input id="item" placeholder="e.g. Tag v1.0" value="">
+<div class="row">
+<button id="add">Add item</button>
+<button id="shuffle" class="ghost">Shuffle order</button>
+<button id="rename" class="ghost">Rename first item</button>
+<button id="reset" class="ghost">Reset</button>
+</div>
+<p style="font-size:12.5px;color:#4c5766">Tick a row in the live DOM panel, or remove it with ✕. Each action dispatches new state; the diff decides the smallest set of DOM writes.</p>
+</section>
+
+<section class="card"><h2>2 · Live DOM (patched, not rebuilt)</h2>
+<h3 id="domTitle" style="margin:0 0 12px;font-family:Georgia,serif"></h3>
+<ul id="dom"></ul>
+</section>
+
+<section class="card"><h2>3 · Patch operations</h2><ul id="log"></ul></section>
+<section class="card"><h2>Old virtual tree</h2><pre id="oldTree"></pre></section>
+<section class="card"><h2>New virtual tree</h2><pre id="newTree" class="new"></pre></section>
+</div>
+
+<footer>Built by Shimran Alam. The full TypeScript engine — state machine, renderer, and render harness — is in <code>apex-vdom-engine.ts</code> in this repository. This page is a standalone demo with no external dependencies.</footer>
+</div>
+<script>
+"use strict";
+var nextId=5, renders=0, savedTotal=0;
+var state={title:"Release checklist",items:[
+ {id:1,text:"Write the diffing pass",done:true},
+ {id:2,text:"Key children by id",done:true},
+ {id:3,text:"Batch writes in one frame",done:false},
+ {id:4,text:"Ship the demo",done:false}]};
+var prevTree=null, domById={}, domTitleNode=document.getElementById("domTitle");
+
+function h(type,props,children){return{type:type,props:props||{},children:children||[]};}
+function view(s){
+  return h("section",{key:"root"},[
+    h("h3",{key:"title"},[s.title]),
+    h("ul",{key:"list"},s.items.map(function(it){
+      return h("li",{key:it.id,className:it.done?"done":""},[it.text]);
+    }))
+  ]);
+}
+function printTree(t,indent){
+  indent=indent||"";
+  var kids=t.children.map(function(c){
+    return typeof c==="string"?indent+"  \""+c+"\"":printTree(c,indent+"  ");
+  }).join("\n");
+  return indent+"<"+t.type+" key="+t.props.key+(t.props.className?" class="+t.props.className:"")+">"+(kids?"\n"+kids:"");
+}
+/* Keyed diff: returns patch ops, applies them to the real DOM in place. */
+function diffAndPatch(oldT,newT){
+  var ops=[],created=0;
+  var oldTitle=oldT?oldT.children[0].children[0]:"";
+  var newTitle=newT.children[0].children[0];
+  if(oldTitle!==newTitle){ops.push(["upd","UPDATE text  h3: \""+oldTitle+"\" → \""+newTitle+"\""]);
+    domTitleNode.textContent=newTitle;}
+  var oldKids=oldT?oldT.children[1].children:[], newKids=newT.children[1].children;
+  var oldByKey={},newKeys={};
+  oldKids.forEach(function(k,i){oldByKey[k.props.key]={node:k,index:i};});
+  var ul=document.getElementById("dom");
+  newKids.forEach(function(k,i){
+    newKeys[k.props.key]=true;
+    var old=oldByKey[k.props.key];
+    if(!old){
+      ops.push(["add","INSERT li key="+k.props.key+" at index "+i+"  \""+k.children[0]+"\""]);
+      var li=makeRow(k);domById[k.props.key]=li;
+      ul.insertBefore(li,ul.children[i]||null);created++;flash(li);
+    }else{
+      var el=domById[k.props.key];
+      if(old.node.children[0]!==k.children[0]){
+        ops.push(["upd","UPDATE text  li key="+k.props.key+": \""+old.node.children[0]+"\" → \""+k.children[0]+"\""]);
+        el.querySelector("span").textContent=k.children[0];flash(el);}
+      if((old.node.props.className||"")!==(k.props.className||"")){
+        ops.push(["upd","UPDATE class li key="+k.props.key+" → \""+(k.props.className||"(none)")+"\""]);
+        el.className=k.props.className||"";flash(el);}
+      if(old.index!==i && ul.children[i]!==el){
+        ops.push(["mov","MOVE   li key="+k.props.key+"  index "+old.index+" → "+i+" (node reused)"]);
+        ul.insertBefore(el,ul.children[i]||null);flash(el);}
+    }
+  });
+  oldKids.forEach(function(k){
+    if(!newKeys[k.props.key]){
+      ops.push(["del","DELETE li key="+k.props.key+"  \""+k.children[0]+"\""]);
+      domById[k.props.key].remove();delete domById[k.props.key];
+    }
+  });
+  return{ops:ops,created:created};
+}
+function makeRow(k){
+  var li=document.createElement("li");li.className=k.props.className||"";
+  var span=document.createElement("span");span.textContent=k.children[0];
+  var box=document.createElement("input");box.type="checkbox";box.checked=k.props.className==="done";
+  box.style.width="auto";box.setAttribute("aria-label","Toggle done");
+  box.onchange=function(){dispatch(function(s){s.items.forEach(function(it){if(it.id===k.props.key)it.done=box.checked;});});};
+  var del=document.createElement("button");del.textContent="✕";del.setAttribute("aria-label","Remove item");
+  del.onclick=function(){dispatch(function(s){s.items=s.items.filter(function(it){return it.id!==k.props.key;});});};
+  var left=document.createElement("span");left.style.display="flex";left.style.gap="9px";left.style.alignItems="center";
+  left.appendChild(box);left.appendChild(span);
+  li.appendChild(left);li.appendChild(del);return li;
+}
+function flash(el){el.classList.add("flash");setTimeout(function(){el.classList.remove("flash");},550);}
+function dispatch(mutator){
+  var next=JSON.parse(JSON.stringify(state));mutator(next);state=next;render();
+}
+function render(){
+  var tree=view(state),result=diffAndPatch(prevTree,tree);
+  document.getElementById("oldTree").textContent=prevTree?printTree(prevTree):"(first render — no previous tree)";
+  document.getElementById("newTree").textContent=printTree(tree);
+  var log=document.getElementById("log");log.innerHTML="";
+  if(!result.ops.length){log.innerHTML="<li>No changes — diff found nothing to patch.</li>";}
+  result.ops.forEach(function(o){
+    var li=document.createElement("li");
+    li.innerHTML="<span class='tag "+o[0]+"'>"+o[0].toUpperCase()+"</span>";
+    li.appendChild(document.createTextNode(o[1]));log.appendChild(li);
+  });
+  renders++;
+  var fullCost=state.items.length+1;
+  savedTotal+=Math.max(0,fullCost-result.created);
+  document.getElementById("sPatches").textContent=result.ops.length;
+  document.getElementById("sNodes").textContent=result.created;
+  document.getElementById("sRenders").textContent=renders;
+  document.getElementById("sSaved").textContent=savedTotal;
+  prevTree=tree;
+}
+document.getElementById("title").addEventListener("input",function(e){
+  dispatch(function(s){s.title=e.target.value;});});
+document.getElementById("add").onclick=function(){
+  var v=document.getElementById("item").value.trim()||"Item "+nextId;
+  document.getElementById("item").value="";
+  dispatch(function(s){s.items.push({id:nextId++,text:v,done:false});});};
+document.getElementById("shuffle").onclick=function(){
+  dispatch(function(s){s.items.reverse();});};
+document.getElementById("rename").onclick=function(){
+  dispatch(function(s){if(s.items[0])s.items[0].text=s.items[0].text.replace(/ \(edited.*\)$/,"")+" (edited "+new Date().toLocaleTimeString()+")";});};
+document.getElementById("reset").onclick=function(){location.reload();};
+render();
+</script></body></html>
